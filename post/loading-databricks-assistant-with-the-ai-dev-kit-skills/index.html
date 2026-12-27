@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Loading Databricks Assistant with the AI Dev Kit Skills - Blog</title>
+    <title>Loading Genie Code (formerly Databricks Assistant) with Agent Skills - Blog</title>
     
     <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -50,9 +50,9 @@
     <link rel="stylesheet" href="../../static/css/custom.css">
     
     
-<meta name="description" content="Loading Databricks Assistant with the AI Dev Kit Skills">
-<meta property="og:title" content="Loading Databricks Assistant with the AI Dev Kit Skills">
-<meta property="og:description" content="Loading Databricks Assistant with the AI Dev Kit Skills">
+<meta name="description" content="Give Genie Code domain knowledge with Databricks agent skills, such as how to build pipelines with Lakeflow.">
+<meta property="og:title" content="Loading Genie Code (formerly Databricks Assistant) with Agent Skills">
+<meta property="og:description" content="Give Genie Code domain knowledge with Databricks agent skills, such as how to build pipelines with Lakeflow.">
 
 
 </head>
@@ -124,8 +124,10 @@
             <span>May 15, 2026</span>
         </div>
         
-        <h1 class="text-4xl font-bold text-gray-900 mb-4">Loading Databricks Assistant with the AI Dev Kit Skills</h1>
+        <h1 class="text-4xl font-bold text-gray-900 mb-4">Loading Genie Code (formerly Databricks Assistant) with Agent Skills</h1>
         
+        
+            <p class="text-xl text-gray-600">Give Genie Code domain knowledge with Databricks agent skills, such as how to build pipelines with Lakeflow.</p>
         
     </header>
     
@@ -134,7 +136,35 @@
     
     <!-- Post Content -->
     <div class="prose prose-lg max-w-none">
-        <p>By loading the&nbsp;<strong>Databricks AI Dev Kit</strong>, you can give your Assistant specific domain knowledge — like how to build production-ready pipelines using Spark Declarative Pipelines (SDP).</p><p>Here is a step-by-step guide to expanding your Assistant’s powers with AI Dev KIT.</p><p><br></p><h2>1. Clone the AI Dev Kit</h2><p>First, you need the skill definitions on your workspace.</p><p><br></p><p>Clone the repo in a workspace using git repos . Repo — https://github.com/databricks-solutions/ai-dev-kit.git</p><p>Locate the skills folder in ai-dev-kit and copy them to user home workspace under .assistant folder.</p><p>Press enter or click to view image in full size</p><p><br></p><p><img src="https://miro.medium.com/v2/resize:fit:700/1*8NMvbpJ_ow0OG8FP4NUotQ.png" height="319" width="700"></p><h2>2. Configure the Assistant’s Skill Registry</h2><p>The Assistant looks for a specific file to know which external skills are available. You need to create a hidden directory and a markdown file in your home folder. Create the file at ~/.assistant/SKILLS.md.</p><p><br></p><h2>3. Map the Skill Paths</h2><p>Now, you need to tell the Assistant exactly where the skills live.</p><p>Copy the full workspace paths for the skills you want to use and paste them into .assistant folder and update your SKILLS.md file (one path per line) with full path for SKILLS.md file for each skill. It should look something like this:</p><p><br></p><p>Press enter or click to view image in full size</p><p><br></p><p><img src="https://miro.medium.com/v2/resize:fit:700/1*_BuAzp5Wl2A7lDwwI_XAzw.png" height="355" width="700"></p><h2>4. Initialize and Verify</h2><p>Once the paths are saved, it’s time to wake up the Assistant. Action: Open the Assistant pane and type: “Load and list all available skills.”</p><p><br></p><p>If configured correctly, the Assistant will confirm it has indexed the new capabilities.</p><p>Press enter or click to view image in full size</p><p><br></p><p><img src="https://miro.medium.com/v2/resize:fit:700/1*MEVdk45iTMDDuk604GelvA.png" height="298" width="700"></p><h2>5. Put the Skills to Work</h2><p>Now that your Assistant is “trained,” let’s use the&nbsp;<strong>Spark Declarative Pipelines (SDP)</strong>&nbsp;skill to bootstrap a project.</p><p><br></p><ol><li><strong>Create a Project Folder:</strong>&nbsp;Set up a new directory in your workspace for your work.</li><li><strong>Enter Agent Mode:</strong>&nbsp;In the Assistant chat, ensure you are using Agent mode for complex task execution.</li><li><strong>Generate the Scaffold:</strong>&nbsp;Ask the Assistant:</li><li><em>“Create a starter SDP project repo using the spark-declarative-pipelines skill.”</em></li></ol><p>Press enter or click to view image in full size</p><p><br></p><p><img src="https://miro.medium.com/v2/resize:fit:700/1*AmoRDNbxtWqEnKOQ3jd4IQ.png" height="312" width="700"></p><h2>6. Refine and Expand</h2><p>The Assistant won’t just give you a template; it can help you build the entire logic. Once the starter files are generated, follow up with:</p><p><br></p><p><em>“Fill in more details for a bronze-to-silver transformation using this schema…”</em></p>
+        <p><em>Updated December 2026: Databricks Assistant <a href="https://www.databricks.com/blog/introducing-genie-code">became Genie Code</a> in March 2026, and the AI Dev Kit skills moved to an official Databricks repository. The old SKILLS.md registry file is no longer part of the documented setup. Screenshots are from the original walkthrough.</em></p>
+<p>Skills give your assistant specific domain knowledge, such as how to build production-ready pipelines. Here is how to add them.</p>
+<h2>1. Clone the skills repository</h2>
+<p>In your workspace, create a Git folder from <a href="https://github.com/databricks/databricks-agent-skills">databricks/databricks-agent-skills</a>. This replaces the skills that used to ship in <a href="https://github.com/databricks-solutions/ai-dev-kit">AI Dev Kit</a>.</p>
+<h2>2. Copy the skills you need</h2>
+<p>Copy the folders you want from <code>skills/</code> into your user skills folder:</p>
+<pre><code class="language-text">/Users/&lt;your-username&gt;/.assistant/skills/
+    databricks-pipelines/
+        SKILL.md
+</code></pre>
+<p>Each skill needs its own folder with a <code>SKILL.md</code> file. To share skills with everyone, a workspace folder is also available at <code>/Workspace/.assistant/skills/</code>. See <a href="https://docs.databricks.com/aws/en/genie-code/skills">Extend Genie Code with agent skills</a>.</p>
+<p><img alt="Skill folders under .assistant in the workspace" src="https://miro.medium.com/v2/resize:fit:700/1*8NMvbpJ_ow0OG8FP4NUotQ.png" /></p>
+<h2>3. Verify</h2>
+<p>Start a new chat, because skill changes are picked up there. Ask: <em>"Load and list all available skills."</em></p>
+<p><img alt="The assistant listing its skills" src="https://miro.medium.com/v2/resize:fit:700/1*MEVdk45iTMDDuk604GelvA.png" /></p>
+<p>Genie Code loads a skill when your request matches its description. You can also call one directly with <code>@</code>.</p>
+<h2>4. Put the skills to work</h2>
+<p>Use the <code>databricks-pipelines</code> skill to bootstrap a project:</p>
+<ol>
+<li><strong>Create a project folder</strong> in your workspace.</li>
+<li><strong>Use Agent mode</strong> for multi-step work.</li>
+<li><strong>Ask for the scaffold:</strong> <em>"Create a starter pipeline project using the databricks-pipelines skill."</em></li>
+</ol>
+<p><img alt="A generated starter pipeline project" src="https://miro.medium.com/v2/resize:fit:700/1*AmoRDNbxtWqEnKOQ3jd4IQ.png" /></p>
+<h2>5. Refine and expand</h2>
+<p>Once the starter files exist, keep building:</p>
+<p><em>"Fill in more details for a bronze-to-silver transformation using this schema…"</em></p>
+<p>Review the generated code before you run it on real data.</p>
+<p>Working from a laptop with Claude Code, Cursor or Codex instead? Install the same skills with <a href="https://docs.databricks.com/aws/en/agent-skills/"><code>databricks aitools install</code></a>.</p>
     </div>
 
     
@@ -149,6 +179,11 @@
                 <a href="../../tag/databricks/index.html"
                    class="inline-flex items-center px-3 py-1 bg-gray-100 hover:bg-primary hover:text-white rounded-full text-sm text-gray-700 transition">
                     #Databricks
+                </a>
+            
+                <a href="../../tag/genie-code/index.html"
+                   class="inline-flex items-center px-3 py-1 bg-gray-100 hover:bg-primary hover:text-white rounded-full text-sm text-gray-700 transition">
+                    #Genie Code
                 </a>
             
                 <a href="../../tag/skills/index.html"
@@ -172,7 +207,7 @@
             
             <div class="flex items-center space-x-4">
                 <span class="text-sm text-gray-500">Share:</span>
-                <a href="https://www.linkedin.com/shareArticle?mini=true&url=http%3A//localhost/post/loading-databricks-assistant-with-the-ai-dev-kit-skills/&title=Loading%20Databricks%20Assistant%20with%20the%20AI%20Dev%20Kit%20Skills" 
+                <a href="https://www.linkedin.com/shareArticle?mini=true&url=http%3A//localhost/post/loading-databricks-assistant-with-the-ai-dev-kit-skills/&title=Loading%20Genie%20Code%20%28formerly%20Databricks%20Assistant%29%20with%20Agent%20Skills" 
                    target="_blank" rel="noopener"
                    class="text-gray-400 hover:text-blue-700 transition">
                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">

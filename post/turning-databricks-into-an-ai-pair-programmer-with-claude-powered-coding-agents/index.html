@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Turning Databricks into an AI pair‑programmer with Claude‑powered coding agents. - Blog</title>
+    <title>Turning Databricks into an AI pair-programmer with Claude-powered coding agents - Blog</title>
     
     <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -50,9 +50,9 @@
     <link rel="stylesheet" href="../../static/css/custom.css">
     
     
-<meta name="description" content="Turning Databricks into an AI pair‑programmer with Claude‑powered coding agents.">
-<meta property="og:title" content="Turning Databricks into an AI pair‑programmer with Claude‑powered coding agents.">
-<meta property="og:description" content="Turning Databricks into an AI pair‑programmer with Claude‑powered coding agents.">
+<meta name="description" content="Set up Claude Code against Claude models served through Databricks, from install to a first test in the terminal and VS Code.">
+<meta property="og:title" content="Turning Databricks into an AI pair-programmer with Claude-powered coding agents">
+<meta property="og:description" content="Set up Claude Code against Claude models served through Databricks, from install to a first test in the terminal and VS Code.">
 
 
 </head>
@@ -124,8 +124,10 @@
             <span>February 08, 2026</span>
         </div>
         
-        <h1 class="text-4xl font-bold text-gray-900 mb-4">Turning Databricks into an AI pair‑programmer with Claude‑powered coding agents.</h1>
+        <h1 class="text-4xl font-bold text-gray-900 mb-4">Turning Databricks into an AI pair-programmer with Claude-powered coding agents</h1>
         
+        
+            <p class="text-xl text-gray-600">Set up Claude Code against Claude models served through Databricks, from install to a first test in the terminal and VS Code.</p>
         
     </header>
     
@@ -134,7 +136,52 @@
     
     <!-- Post Content -->
     <div class="prose prose-lg max-w-none">
-        <p><span class="ql-size-large">This guide walks through a practical, end‑to‑end setup: installing Claude Code, wiring it to Anthropic models served from Databricks, and configuring authentication so everything “just works” from your terminal and editor. You’ll generate model‑scoped API keys, plug them into Claude’s settings, bypass the default login flow for a smoother developer experience, and finish by testing the workflow directly from the CLI and VS Code.Here are the steps</span></p><p><br></p><h2><a href="https://code.claude.com/docs/en/setup" target="_blank">Install Claude Code </a></h2><p><br></p><h2>Generate API Keys Anthropic Model</h2><p>Login into your databricks workspace.Click on Serving under AI/ML section( Bottom left corner)</p><p><br></p><p><img src="https://miro.medium.com/v2/resize:fit:195/1*k3a5Ok6bfIB0XJsTVzldeg.png" height="237" width="195"></p><p>Serving</p><p>Click on Integrate coding agents(<strong>Get Started</strong>)</p><p><img src="https://miro.medium.com/v2/resize:fit:456/1*cefAahF38laGvN4oYaPyEg.png" height="307" width="456"></p><p>Serving endpoints</p><p>Select Other integrations</p><p>Select a coding integration(Claude Code)</p><p>Select Default Anthropic Model and other options</p><p>Generate API Keys</p><p>Press enter or click to view image in full size</p><p><br></p><p><img src="https://miro.medium.com/v2/resize:fit:700/1*LeaeC9eSeOJNSmCgYjJ1gA.png" height="586" width="700"></p><h2>Update keys for claude settings</h2><p>Go to ~/.claude/settings.json</p><p><br></p><p>Update / Replace the keys generated from previous step</p><p><br></p><p>Press enter or click to view image in full size</p><p><br></p><p><img src="https://miro.medium.com/v2/resize:fit:700/1*eGOZXPKTIFVjirHWF_iCMQ.png" height="182" width="700"></p><h2>Override the login method</h2><p>Update/Create ~/.claude/settings.json with following value</p><p><br></p><p><img src="https://miro.medium.com/v2/resize:fit:317/1*njPMErFU5wbjpxJXwCYHkg.png" height="98" width="317"></p><p>This prevents Claude from prompting you to select a login method</p><h2>Install Claude Code for VS Code Plugin</h2><p>Press enter or click to view image in full size</p><p><br></p><p><img src="https://miro.medium.com/v2/resize:fit:700/1*yjZ4iUPAhYRNM7UKtf5s8Q.png" height="145" width="700"></p><h2>Test Drive claude</h2><p>We will ask claude code to create a sample datastage.xml job that would mimic the export of a datastage job . Then we will ask it to convert this job to databricks</p><p><br></p><p>Type&nbsp;<strong>claude</strong>&nbsp;. Press enter .</p><p>Press enter or click to view image in full size</p><p><br></p><p><img src="https://miro.medium.com/v2/resize:fit:700/1*D-kB03U57y-vwa7gLcXnVw.png" height="240" width="700"></p><p>Press enter or click to view image in full size</p><p><br></p><p><img src="https://miro.medium.com/v2/resize:fit:700/1*Q6WJFT_USythitfTgmkHZQ.png" height="272" width="700"></p><p>Press enter or click to view image in full size</p><p><br></p><p><img src="https://miro.medium.com/v2/resize:fit:700/1*aG3c8F-D1lNImGwBPEwk0w.png" height="443" width="700"></p><p>Press enter or click to view image in full size</p><p><br></p><p><img src="https://miro.medium.com/v2/resize:fit:700/1*QitNyUZexr1J-_lVhOOjDA.png" height="302" width="700"></p><p>Press enter or click to view image in full size</p><p><br></p><p><img src="https://miro.medium.com/v2/resize:fit:700/1*rabxlAubtV1ULbln9TZ-yg.png" height="403" width="700"></p><p>Press enter or click to view image in full size</p><p><br></p><p><img src="https://miro.medium.com/v2/resize:fit:700/1*SJPvJDJN7HPYaj0HTTB_LQ.png" height="411" width="700"></p><p><br></p><p><br></p>
+        <p><em>Updated December 2026: the gateway address and recommended setup have changed since this was first published. The screenshots show the original walkthrough, so your screens may differ.</em></p>
+<p>This guide walks through an end-to-end setup: installing Claude Code, connecting it to Claude models through Databricks Unity Gateway, and testing it from the terminal and VS Code.</p>
+<h2>1. Install Claude Code</h2>
+<p>On macOS, Linux or WSL:</p>
+<pre><code class="language-bash">curl -fsSL https://claude.ai/install.sh | bash
+</code></pre>
+<p>In Windows PowerShell:</p>
+<pre><code class="language-powershell">irm https://claude.ai/install.ps1 | iex
+</code></pre>
+<p>Check it with <code>claude --version</code>. The <a href="https://code.claude.com/docs/en/setup">setup guide</a> lists other install methods.</p>
+<h2>2. Choose how to connect</h2>
+<p><strong>Recommended:</strong> Databricks now documents a <a href="https://docs.databricks.com/aws/en/ai-gateway/coding-agent-claude">Unity Gateway CLI</a>, <code>ug</code>, which handles the connection for you. Once it is installed, start from your project folder with <code>ug claude</code>.</p>
+<p><strong>Manual:</strong> if you prefer to configure it yourself, follow steps 3 and 4.</p>
+<h2>3. Generate a Databricks token</h2>
+<p>In your Databricks workspace, open <strong>Serving</strong> under AI/ML, then <strong>Integrate coding agents</strong> and <strong>Get Started</strong>.</p>
+<p><img alt="Serving in the Databricks sidebar" src="https://miro.medium.com/v2/resize:fit:195/1*k3a5Ok6bfIB0XJsTVzldeg.png" /></p>
+<p><img alt="Serving endpoints page with Integrate coding agents" src="https://miro.medium.com/v2/resize:fit:456/1*cefAahF38laGvN4oYaPyEg.png" /></p>
+<p>Select <strong>Other integrations</strong>, choose <strong>Claude Code</strong>, pick your default Anthropic model and generate the key.</p>
+<p><img alt="Generating API keys for the coding integration" src="https://miro.medium.com/v2/resize:fit:700/1*LeaeC9eSeOJNSmCgYjJ1gA.png" /></p>
+<h2>4. Update your Claude settings</h2>
+<p>Merge the following into <code>~/.claude/settings.json</code>, as shown in the <a href="https://docs.databricks.com/aws/en/ai-gateway/coding-agent-claude">Databricks documentation</a>:</p>
+<pre><code class="language-json">{
+  &quot;env&quot;: {
+    &quot;ANTHROPIC_MODEL&quot;: &quot;&lt;model-api-name&gt;&quot;,
+    &quot;ANTHROPIC_BASE_URL&quot;: &quot;https://&lt;workspace-hostname&gt;/ai-gateway/anthropic&quot;,
+    &quot;ANTHROPIC_AUTH_TOKEN&quot;: &quot;&lt;databricks-personal-access-token&gt;&quot;,
+    &quot;ANTHROPIC_CUSTOM_HEADERS&quot;: &quot;x-databricks-use-coding-agent-mode: true&quot;,
+    &quot;CLAUDE_CODE_USE_GATEWAY&quot;: &quot;1&quot;,
+    &quot;ENABLE_PROMPT_CACHING_1H&quot;: &quot;1&quot;,
+    &quot;ENABLE_TOOL_SEARCH&quot;: &quot;true&quot;
+  }
+}
+</code></pre>
+<p>The token is a secret. Never commit this file to a repository.</p>
+<h2>5. Add the VS Code extension</h2>
+<p>Install the Claude Code extension in VS Code.</p>
+<p><img alt="The Claude Code extension in VS Code" src="https://miro.medium.com/v2/resize:fit:700/1*yjZ4iUPAhYRNM7UKtf5s8Q.png" /></p>
+<h2>6. Test drive</h2>
+<p>We will ask Claude Code to create a sample <code>datastage.xml</code> that mimics an exported DataStage job, then ask it to convert that job to Databricks. Type <code>claude</code> and press Enter.</p>
+<p><img alt="Starting Claude Code" src="https://miro.medium.com/v2/resize:fit:700/1*D-kB03U57y-vwa7gLcXnVw.png" /></p>
+<p><img alt="Test run, screen 2" src="https://miro.medium.com/v2/resize:fit:700/1*Q6WJFT_USythitfTgmkHZQ.png" /></p>
+<p><img alt="Test run, screen 3" src="https://miro.medium.com/v2/resize:fit:700/1*aG3c8F-D1lNImGwBPEwk0w.png" /></p>
+<p><img alt="Test run, screen 4" src="https://miro.medium.com/v2/resize:fit:700/1*QitNyUZexr1J-_lVhOOjDA.png" /></p>
+<p><img alt="Test run, screen 5" src="https://miro.medium.com/v2/resize:fit:700/1*rabxlAubtV1ULbln9TZ-yg.png" /></p>
+<p><img alt="Test run, screen 6" src="https://miro.medium.com/v2/resize:fit:700/1*SJPvJDJN7HPYaj0HTTB_LQ.png" /></p>
+<p>Treat the converted job as a first draft. Review the logic and compare outputs before you rely on it.</p>
     </div>
 
     
@@ -167,7 +214,7 @@
             
             <div class="flex items-center space-x-4">
                 <span class="text-sm text-gray-500">Share:</span>
-                <a href="https://www.linkedin.com/shareArticle?mini=true&url=http%3A//localhost/post/turning-databricks-into-an-ai-pair-programmer-with-claude-powered-coding-agents/&title=Turning%20Databricks%20into%20an%20AI%20pair%E2%80%91programmer%20with%20Claude%E2%80%91powered%20coding%20agents." 
+                <a href="https://www.linkedin.com/shareArticle?mini=true&url=http%3A//localhost/post/turning-databricks-into-an-ai-pair-programmer-with-claude-powered-coding-agents/&title=Turning%20Databricks%20into%20an%20AI%20pair-programmer%20with%20Claude-powered%20coding%20agents" 
                    target="_blank" rel="noopener"
                    class="text-gray-400 hover:text-blue-700 transition">
                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
