@@ -253,3 +253,10 @@
         max-width: none;
     }
 }
+
+/* Tables and code blocks in posts */
+.prose table { display: block; overflow-x: auto; border-collapse: collapse; margin: 1.5rem 0; }
+.prose th, .prose td { border: 1px solid #E5E7EB; padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
+.prose th { background: #F3F4F6; }
+.prose pre { overflow-x: auto; margin: 1.25rem 0; padding: 1rem; border-radius: 0.5rem; background: #111827; color: #F9FAFB; font-size: 0.875rem; }
+.prose pre code { background: transparent; color: inherit; padding: 0; }
