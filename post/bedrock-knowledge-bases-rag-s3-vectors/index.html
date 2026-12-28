@@ -145,6 +145,7 @@
 <li>S3 Vectors gives you <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-bedrock-kb.html">semantic search but not hybrid search</a>. If users search for exact part numbers or error codes, test that early.</li>
 <li>Each vector can carry up to 1 KB of custom metadata and 35 metadata keys. Large hierarchical chunks can <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.html">exceed the limit</a> and fail ingestion.</li>
 </ul>
+<p><img alt="Sync path: S3 documents are chunked, embedded and stored in S3 Vectors. Question path: a Python app asks the knowledge base, which searches the index and passes chunks to a model that replies with citations." src="/static/images/bedrock-kb-s3-vectors-flow.webp" /></p>
 <h2>1. Put your documents in S3</h2>
 <p>Upload a few files to a new bucket. <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-ds.html">Supported formats</a> include text, Markdown, HTML, Word, CSV, Excel and PDF, up to 50 MB per file.</p>
 <h2>2. Create the knowledge base</h2>
@@ -242,6 +243,7 @@ for citation in answer.get(&quot;citations&quot;, []):
 aws s3vectors delete-index --vector-bucket-name &quot;$VECTOR_BUCKET&quot; --index-name &quot;$INDEX_NAME&quot;
 aws s3vectors delete-vector-bucket --vector-bucket-name &quot;$VECTOR_BUCKET&quot;
 </code></pre>
+<p><img alt="Cleanup order: delete the knowledge base, then the vector index, then the vector bucket." src="/static/images/bedrock-kb-s3-vectors-cleanup.png" /></p>
 <p>Index deletion <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-index-delete.html">cannot be undone</a>, and a vector bucket must be <a href="https://docs.aws.amazon.com/cli/latest/reference/s3vectors/delete-vector-bucket.html">empty of indexes</a> before it can be deleted. Keep the data source's deletion policy at its default, <code>Delete</code>, so the vectors are removed with the knowledge base.</p>
 <p>Finally, delete the document bucket if you made it only for this, and check IAM for the service role Bedrock created.</p>
     </div>
