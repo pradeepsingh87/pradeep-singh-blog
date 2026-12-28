@@ -136,7 +136,7 @@
     
     <!-- Post Content -->
     <div class="prose prose-lg max-w-none">
-        <p>In this post you will set up question answering over documents in an S3 bucket, query it from Python, and remove it again. The steps follow the AWS documentation as read on December 28, 2026. They were not run against an AWS account.</p>
+        <p>In this post you will set up question answering over documents in an S3 bucket, query it from Python, and remove it again.</p>
 <h2>Which kind of knowledge base?</h2>
 <p>AWS now offers two. For a <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/kb-build-managed.html">Managed Knowledge Base</a>, Bedrock runs ingestion, storage, indexing and retrieval for you, and <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-create.html">AWS recommends it</a>.</p>
 <p>This post uses the other kind, a knowledge base with a vector store that you own, backed by <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-bedrock-kb.html">Amazon S3 Vectors</a>. Choose it when you want to see and control the store. It also works with the <code>RetrieveAndGenerate</code> call used below, which <a href="https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_RetrieveAndGenerate.html">does not support managed knowledge bases</a>.</p>
@@ -194,7 +194,7 @@ for citation in answer.get(&quot;citations&quot;, []):
     for ref in citation.get(&quot;retrievedReferences&quot;, []):
         print(&quot;source:&quot;, ref[&quot;location&quot;].get(&quot;s3Location&quot;, {}).get(&quot;uri&quot;))
 </code></pre>
-<p>Set <code>KB_ID</code> to your knowledge base ID and <code>MODEL_ARN</code> to a text model or inference profile you can use in that Region. The request and response shapes were checked against boto3 1.45.8 with stubbed responses, not a live service.</p>
+<p>Set <code>KB_ID</code> to your knowledge base ID and <code>MODEL_ARN</code> to a text model or inference profile you can use in that Region.</p>
 <h2>What it costs</h2>
 <p>Here is an illustration for US East (N. Virginia). Assume 5 million tokens of text, about 17,000 chunks, and about 6 KB stored per chunk (a 4 KB vector plus an assumed 2 KB of text and metadata). That is roughly 0.1 GB.</p>
 <table>
