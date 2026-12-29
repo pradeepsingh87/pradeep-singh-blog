@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Databricks Apps Now Deploy Without Downtime: Declare Your Dependencies and Add a Health Check - Blog</title>
+    <title>Your Databricks App Runs Today. Will It Survive the Next Deploy? - Blog</title>
     
     <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -50,9 +50,9 @@
     <link rel="stylesheet" href="../../static/css/custom.css">
     
     
-<meta name="description" content="New Databricks apps ship without the preinstalled Python libraries, and traffic can switch before your app is ready. Fix both with a requirements file and a health check.">
-<meta property="og:title" content="Databricks Apps Now Deploy Without Downtime: Declare Your Dependencies and Add a Health Check">
-<meta property="og:description" content="New Databricks apps ship without the preinstalled Python libraries, and traffic can switch before your app is ready. Fix both with a requirements file and a health check.">
+<meta name="description" content="Databricks Apps changed how new apps are deployed and what comes preinstalled. Here is what that means if you build internal data tools, and the two small fixes worth making.">
+<meta property="og:title" content="Your Databricks App Runs Today. Will It Survive the Next Deploy?">
+<meta property="og:description" content="Databricks Apps changed how new apps are deployed and what comes preinstalled. Here is what that means if you build internal data tools, and the two small fixes worth making.">
 
 
 </head>
@@ -124,10 +124,10 @@
             <span>December 29, 2026</span>
         </div>
         
-        <h1 class="text-4xl font-bold text-gray-900 mb-4">Databricks Apps Now Deploy Without Downtime: Declare Your Dependencies and Add a Health Check</h1>
+        <h1 class="text-4xl font-bold text-gray-900 mb-4">Your Databricks App Runs Today. Will It Survive the Next Deploy?</h1>
         
         
-            <p class="text-xl text-gray-600">New Databricks apps ship without the preinstalled Python libraries, and traffic can switch before your app is ready. Fix both with a requirements file and a health check.</p>
+            <p class="text-xl text-gray-600">Databricks Apps changed how new apps are deployed and what comes preinstalled. Here is what that means if you build internal data tools, and the two small fixes worth making.</p>
         
     </header>
     
@@ -136,27 +136,33 @@
     
     <!-- Post Content -->
     <div class="prose prose-lg max-w-none">
-        <p>A small Databricks app imports <code>fastapi</code>, nobody lists it anywhere because it was always there, and then a new app built from the same code fails at startup with <code>ModuleNotFoundError</code>.</p>
-<p>That follows from a change in the <a href="https://learn.microsoft.com/en-us/azure/databricks/release-notes/product/2026/december">December 18, 2026 release</a>: new apps now use zero-downtime deployments, and they don't include the preinstalled Python libraries. Releases are staged, so your account may get it a week or more later.</p>
-<p>In this post you will declare your dependencies, check them in a clean environment, and add a health check so traffic moves only when your app can answer.</p>
+        <p>Lots of data teams have one by now. A Streamlit dashboard someone built for finance, a Gradio chat box over internal documents, a small FastAPI service behind a data entry form. It started as a quick win, people began relying on it, and nobody has looked at its setup since.</p>
+<p>That is what <a href="https://docs.databricks.com/aws/en/dev-tools/databricks-apps/">Databricks Apps</a> is for: you write a web app in Python or Node.js and Databricks hosts it next to your data, with sign-in and Unity Catalog permissions handled by the platform. No separate web server to run.</p>
+<p>Part of what made it quick was that many Python libraries were already installed. You could import <code>streamlit</code> or <code>fastapi</code>, skip the requirements file, and it worked.</p>
+<p>Databricks has now changed that. Since the <a href="https://learn.microsoft.com/en-us/azure/databricks/release-notes/product/2026/december">December 18, 2026 release</a>, new apps deploy without downtime and no longer come with those preinstalled libraries. Releases are staged, so your workspace may see it a week or more later.</p>
+<p>The first half is good news: your old version keeps serving while the new one starts. The second half can catch you out. Code that runs happily in an existing app can fail with <code>ModuleNotFoundError</code> when someone creates a new app from it.</p>
+<p>This post is for data engineers and developers who own an app like that. You don't need to be a web developer. By the end you will have a dependency list you can trust and a health check that stops users reaching an app before it is ready.</p>
 <p><img alt="A Databricks Apps zero-downtime deployment: build installs dependencies while the old version serves traffic, the new app starts, the health check must return 2xx, then traffic cuts over and the old version drains. If build or startup fails, the old version keeps serving." src="/static/images/databricks-apps-deploy-flow.webp" /></p>
-<h2>1. Declare every dependency</h2>
-<p>List everything your code imports in <code>requirements.txt</code>, with versions. For a small FastAPI app:</p>
+<h2>Write down what your app needs</h2>
+<p>Start with <code>requirements.txt</code>. List every package your code imports, with a version. For a small FastAPI app that is two lines:</p>
 <pre><code class="language-text">fastapi==0.133.1
 uvicorn[standard]==0.30.6
 </code></pre>
-<p>If you prefer <code>uv</code>, commit both <code>pyproject.toml</code> and <code>uv.lock</code>. Watch the <a href="https://docs.databricks.com/aws/en/dev-tools/databricks-apps/dependencies">precedence rule</a>: when <code>requirements.txt</code> exists, the app uses <code>pip</code> and that file wins.</p>
-<p><strong>Existing apps need this too.</strong> Databricks updated the preinstalled libraries in December. An app that declares nothing keeps the old versions only until its next deployment or the end of a compatibility period. Among the breaking changes, Gradio moves from 4.x to 6.x, Streamlit drops <code>st.cache</code>, and FastAPI returns 401 instead of 403 for missing credentials. Read the <a href="https://docs.databricks.com/aws/en/dev-tools/databricks-apps/dependencies">full list</a> before you redeploy.</p>
-<h2>2. Check it in a clean environment</h2>
-<p>The runtime uses <a href="https://docs.databricks.com/aws/en/dev-tools/databricks-apps/system-env">Python 3.11</a>. From your project folder, build a fresh virtual environment outside it and import your app:</p>
+<p>If your team prefers <code>uv</code>, commit both <code>pyproject.toml</code> and <code>uv.lock</code> instead. Just don't leave a stray <code>requirements.txt</code> beside them, because <a href="https://docs.databricks.com/aws/en/dev-tools/databricks-apps/dependencies">that file wins</a> and the app installs with <code>pip</code>.</p>
+<h2>Already have an app? Don't skip this</h2>
+<p>It is tempting to think this only matters for new apps. It doesn't.</p>
+<p>Databricks also updated the preinstalled libraries in December. An existing app that declares nothing keeps the old versions only until its next deployment, or until a compatibility period ends. So a one-line text fix could also bring in a new major version of your framework.</p>
+<p>Some of those jumps break code. Gradio goes from 4.x to 6.x, Streamlit drops <code>st.cache</code>, and FastAPI returns 401 instead of 403 when credentials are missing. Read the <a href="https://docs.databricks.com/aws/en/dev-tools/databricks-apps/dependencies">list of breaking changes</a> before your next deploy.</p>
+<h2>Try it somewhere clean first</h2>
+<p>Your laptop probably has packages you installed months ago and forgot about. A fresh virtual environment doesn't. The app runtime uses <a href="https://docs.databricks.com/aws/en/dev-tools/databricks-apps/system-env">Python 3.11</a>, so from your project folder:</p>
 <pre><code class="language-bash">python3.11 -m venv /tmp/apptest
 /tmp/apptest/bin/pip install -r requirements.txt
 /tmp/apptest/bin/python -c &quot;import app&quot;
 </code></pre>
-<p>A missing package shows up here instead of in the app logs. This only catches imports that run when the module loads, so check any imports inside functions by hand.</p>
-<h2>3. Add a health check</h2>
-<p>Without one, a deployment counts as ready when the process <a href="https://learn.microsoft.com/en-us/azure/databricks/dev-tools/databricks-apps/zero-downtime-deployments">is still running 2 seconds after it starts</a>. An app that loads a model or warms a cache could get requests too early.</p>
-<p>Give it an endpoint in <code>app.py</code>:</p>
+<p>If something is missing, you find out here, in seconds. It won't catch imports tucked inside functions, so give those a quick look.</p>
+<h2>Tell Databricks when your app is ready</h2>
+<p>Here is the quieter problem. Without a health check, a new deployment counts as ready once its process <a href="https://learn.microsoft.com/en-us/azure/databricks/dev-tools/databricks-apps/zero-downtime-deployments">is still running 2 seconds after it starts</a>. If your app is still loading a model or warming a cache, people can reach it before it can answer.</p>
+<p>The fix is a small endpoint. In <code>app.py</code>:</p>
 <pre><code class="language-python">from fastapi import FastAPI
 
 app = FastAPI()
@@ -166,27 +172,26 @@ app = FastAPI()
 def health():
     return {&quot;status&quot;: &quot;ok&quot;}
 </code></pre>
-<p>Then point to it in <a href="https://docs.databricks.com/aws/en/dev-tools/databricks-apps/app-runtime"><code>app.yaml</code></a>, in the project root:</p>
+<p>Then point to it from <a href="https://docs.databricks.com/aws/en/dev-tools/databricks-apps/app-runtime"><code>app.yaml</code></a>, in the project root:</p>
 <pre><code class="language-yaml">command: ['uvicorn', 'app:app']
 
 health_check:
   path: '/health'
   timeout_seconds: 60
 </code></pre>
-<p>The path must return a 2xx status within the timeout. The default and maximum are both 300 seconds. You don't need to hard-code a port: the runtime <a href="https://docs.databricks.com/aws/en/dev-tools/databricks-apps/system-env">sets the Uvicorn host and port for you</a>.</p>
-<h2>4. Deploy</h2>
+<p>Databricks waits for a 2xx response from that path before sending traffic over. The default and maximum timeout are both 300 seconds. You don't need to hard-code a port, because the runtime <a href="https://docs.databricks.com/aws/en/dev-tools/databricks-apps/system-env">sets the Uvicorn host and port for you</a>.</p>
+<h2>Deploy it</h2>
 <p>Upload the code, then deploy it:</p>
 <pre><code class="language-bash">databricks sync . /Workspace/Users/you@example.com/my-app
 databricks apps deploy my-app \
   --source-code-path /Workspace/Users/you@example.com/my-app
 </code></pre>
 <p>If the build or startup fails, the previous deployment keeps serving. Look at the app's <strong>Logs</strong> and deployment history to see why.</p>
-<p>For an existing app, open it, go to <strong>Settings</strong>, and under <strong>Compute</strong> turn on <strong>Zero-downtime deployments</strong>, then save. This redeploys the app. It keeps its preinstalled libraries at that point, but declaring them yourself is still the safer habit.</p>
-<h2>Two things to design for</h2>
-<ul>
-<li><strong>Local files don't carry over.</strong> Anything in <code>/tmp</code>, the app folder or memory belongs to one deployment. Keep state in Unity Catalog tables or volumes, or in Lakebase.</li>
-<li><strong>Old requests get a short window.</strong> Databricks waits up to 30 seconds for in-flight requests, sends <code>SIGTERM</code>, and stops the app if it hasn't exited 15 seconds later. Neither limit can be changed, so move long jobs out of the request path.</li>
-</ul>
+<p>If your app was created before this change, you can opt in. Open it, go to <strong>Settings</strong>, and under <strong>Compute</strong> turn on <strong>Zero-downtime deployments</strong>, then save. This redeploys the app. It keeps its preinstalled libraries at that point, but declaring them yourself is still the safer habit.</p>
+<h2>Two habits worth changing</h2>
+<p>First, stop treating the app's disk as storage. Anything in <code>/tmp</code>, the app folder or memory belongs to one deployment and is gone after the next. Keep what matters in Unity Catalog tables or volumes, or in Lakebase.</p>
+<p>Second, keep requests short. Databricks gives the old version up to 30 seconds to finish what it is doing, sends <code>SIGTERM</code>, and stops it if it hasn't exited 15 seconds later. You can't change either limit, so long-running work belongs in a job.</p>
+<p>Neither change is big. A requirements file and a health endpoint take a few minutes, and they are much nicer to add now than while finance is asking why the dashboard is down.</p>
     </div>
 
     
@@ -219,7 +224,7 @@ databricks apps deploy my-app \
             
             <div class="flex items-center space-x-4">
                 <span class="text-sm text-gray-500">Share:</span>
-                <a href="https://www.linkedin.com/shareArticle?mini=true&url=http%3A//localhost/post/databricks-apps-dependencies-health-check/&title=Databricks%20Apps%20Now%20Deploy%20Without%20Downtime%3A%20Declare%20Your%20Dependencies%20and%20Add%20a%20Health%20Check" 
+                <a href="https://www.linkedin.com/shareArticle?mini=true&url=http%3A//localhost/post/databricks-apps-dependencies-health-check/&title=Your%20Databricks%20App%20Runs%20Today.%20Will%20It%20Survive%20the%20Next%20Deploy%3F" 
                    target="_blank" rel="noopener"
                    class="text-gray-400 hover:text-blue-700 transition">
                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
