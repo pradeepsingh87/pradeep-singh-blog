@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Databricks Apps Now Deploy Without Downtime: Declare Your Dependencies and Add a Health Check - Blog</title>
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        accent: '#8B5CF6'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Custom Styles -->
+    <style>
+        .prose img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 0.5rem;
+        }
+        .prose a {
+            color: #3B82F6;
+            text-decoration: underline;
+        }
+        .prose h1, .prose h2, .prose h3 {
+            color: #1F2937;
+            font-weight: 700;
+        }
+        .flash-message {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    
+    <link rel="stylesheet" href="../../static/css/custom.css">
+    
+    
+<meta name="description" content="New Databricks apps ship without the preinstalled Python libraries, and traffic can switch before your app is ready. Fix both with a requirements file and a health check.">
+<meta property="og:title" content="Databricks Apps Now Deploy Without Downtime: Declare Your Dependencies and Add a Health Check">
+<meta property="og:description" content="New Databricks apps ship without the preinstalled Python libraries, and traffic can switch before your app is ready. Fix both with a requirements file and a health check.">
+
+
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center space-x-6">
+                    <a href="../../blog/index.html" class="text-xl font-bold text-gray-900 hover:text-primary transition">
+                        Pradeep Singh
+                    </a>
+                    <div class="hidden md:flex items-center space-x-4">
+                        <a href="../../index.html" class="text-gray-600 hover:text-primary transition font-medium">Home</a>
+                        <a href="../../blog/index.html" class="text-gray-600 hover:text-primary transition font-medium">Blog</a>
+                        <a href="../../tags/index.html" class="text-gray-600 hover:text-primary transition font-medium">Tags</a>
+                        <a href="../../about/index.html" class="text-gray-600 hover:text-primary transition font-medium">About</a>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <form action="../../search/index.html" method="GET" class="hidden sm:block">
+                        <input type="text" name="q" placeholder="Search..."
+                               class="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                    </form>
+                    
+                    
+                    
+                    <!-- Mobile menu button -->
+                    <button type="button" onclick="toggleMobileMenu()" class="md:hidden text-gray-600 hover:text-primary">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile Navigation -->
+            <div id="mobile-menu" class="hidden md:hidden border-t border-gray-200">
+                <div class="px-4 py-3 space-y-2">
+                    <a href="../../index.html" class="block text-gray-600 hover:text-primary transition font-medium py-2">Home</a>
+                    <a href="../../blog/index.html" class="block text-gray-600 hover:text-primary transition font-medium py-2">Blog</a>
+                    <a href="../../tags/index.html" class="block text-gray-600 hover:text-primary transition font-medium py-2">Tags</a>
+                    <a href="../../about/index.html" class="block text-gray-600 hover:text-primary transition font-medium py-2">About</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <script>
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+    </script>
+    
+    <!-- Flash Messages -->
+    
+        
+    
+    
+    <!-- Main Content -->
+    <main class="flex-grow">
+        
+<article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Post Header -->
+    <header class="mb-8">
+        <div class="flex items-center text-sm text-gray-500 mb-4">
+            <span>December 29, 2026</span>
+        </div>
+        
+        <h1 class="text-4xl font-bold text-gray-900 mb-4">Databricks Apps Now Deploy Without Downtime: Declare Your Dependencies and Add a Health Check</h1>
+        
+        
+            <p class="text-xl text-gray-600">New Databricks apps ship without the preinstalled Python libraries, and traffic can switch before your app is ready. Fix both with a requirements file and a health check.</p>
+        
+    </header>
+    
+    <!-- Featured Image -->
+    
+    
+    <!-- Post Content -->
+    <div class="prose prose-lg max-w-none">
+        <p>A small Databricks app imports <code>fastapi</code>, nobody lists it anywhere because it was always there, and then a new app built from the same code fails at startup with <code>ModuleNotFoundError</code>.</p>
+<p>That follows from a change in the <a href="https://learn.microsoft.com/en-us/azure/databricks/release-notes/product/2026/december">December 18, 2026 release</a>: new apps now use zero-downtime deployments, and they don't include the preinstalled Python libraries. Releases are staged, so your account may get it a week or more later.</p>
+<p>In this post you will declare your dependencies, check them in a clean environment, and add a health check so traffic moves only when your app can answer.</p>
+<p><img alt="A Databricks Apps zero-downtime deployment: build installs dependencies while the old version serves traffic, the new app starts, the health check must return 2xx, then traffic cuts over and the old version drains. If build or startup fails, the old version keeps serving." src="/static/images/databricks-apps-deploy-flow.webp" /></p>
+<h2>1. Declare every dependency</h2>
+<p>List everything your code imports in <code>requirements.txt</code>, with versions. For a small FastAPI app:</p>
+<pre><code class="language-text">fastapi==0.133.1
+uvicorn[standard]==0.30.6
+</code></pre>
+<p>If you prefer <code>uv</code>, commit both <code>pyproject.toml</code> and <code>uv.lock</code>. Watch the <a href="https://docs.databricks.com/aws/en/dev-tools/databricks-apps/dependencies">precedence rule</a>: when <code>requirements.txt</code> exists, the app uses <code>pip</code> and that file wins.</p>
+<p><strong>Existing apps need this too.</strong> Databricks updated the preinstalled libraries in December. An app that declares nothing keeps the old versions only until its next deployment or the end of a compatibility period. Among the breaking changes, Gradio moves from 4.x to 6.x, Streamlit drops <code>st.cache</code>, and FastAPI returns 401 instead of 403 for missing credentials. Read the <a href="https://docs.databricks.com/aws/en/dev-tools/databricks-apps/dependencies">full list</a> before you redeploy.</p>
+<h2>2. Check it in a clean environment</h2>
+<p>The runtime uses <a href="https://docs.databricks.com/aws/en/dev-tools/databricks-apps/system-env">Python 3.11</a>. From your project folder, build a fresh virtual environment outside it and import your app:</p>
+<pre><code class="language-bash">python3.11 -m venv /tmp/apptest
+/tmp/apptest/bin/pip install -r requirements.txt
+/tmp/apptest/bin/python -c &quot;import app&quot;
+</code></pre>
+<p>A missing package shows up here instead of in the app logs. This only catches imports that run when the module loads, so check any imports inside functions by hand.</p>
+<h2>3. Add a health check</h2>
+<p>Without one, a deployment counts as ready when the process <a href="https://learn.microsoft.com/en-us/azure/databricks/dev-tools/databricks-apps/zero-downtime-deployments">is still running 2 seconds after it starts</a>. An app that loads a model or warms a cache could get requests too early.</p>
+<p>Give it an endpoint in <code>app.py</code>:</p>
+<pre><code class="language-python">from fastapi import FastAPI
+
+app = FastAPI()
+
+
+@app.get(&quot;/health&quot;)
+def health():
+    return {&quot;status&quot;: &quot;ok&quot;}
+</code></pre>
+<p>Then point to it in <a href="https://docs.databricks.com/aws/en/dev-tools/databricks-apps/app-runtime"><code>app.yaml</code></a>, in the project root:</p>
+<pre><code class="language-yaml">command: ['uvicorn', 'app:app']
+
+health_check:
+  path: '/health'
+  timeout_seconds: 60
+</code></pre>
+<p>The path must return a 2xx status within the timeout. The default and maximum are both 300 seconds. You don't need to hard-code a port: the runtime <a href="https://docs.databricks.com/aws/en/dev-tools/databricks-apps/system-env">sets the Uvicorn host and port for you</a>.</p>
+<h2>4. Deploy</h2>
+<p>Upload the code, then deploy it:</p>
+<pre><code class="language-bash">databricks sync . /Workspace/Users/you@example.com/my-app
+databricks apps deploy my-app \
+  --source-code-path /Workspace/Users/you@example.com/my-app
+</code></pre>
+<p>If the build or startup fails, the previous deployment keeps serving. Look at the app's <strong>Logs</strong> and deployment history to see why.</p>
+<p>For an existing app, open it, go to <strong>Settings</strong>, and under <strong>Compute</strong> turn on <strong>Zero-downtime deployments</strong>, then save. This redeploys the app. It keeps its preinstalled libraries at that point, but declaring them yourself is still the safer habit.</p>
+<h2>Two things to design for</h2>
+<ul>
+<li><strong>Local files don't carry over.</strong> Anything in <code>/tmp</code>, the app folder or memory belongs to one deployment. Keep state in Unity Catalog tables or volumes, or in Lakebase.</li>
+<li><strong>Old requests get a short window.</strong> Databricks waits up to 30 seconds for in-flight requests, sends <code>SIGTERM</code>, and stops the app if it hasn't exited 15 seconds later. Neither limit can be changed, so move long jobs out of the request path.</li>
+</ul>
+    </div>
+
+    
+        <div class="mt-8 flex flex-wrap items-center gap-2">
+            <span class="text-sm text-gray-500 mr-1">Tags:</span>
+            
+                <a href="../../tag/data-engineering/index.html"
+                   class="inline-flex items-center px-3 py-1 bg-gray-100 hover:bg-primary hover:text-white rounded-full text-sm text-gray-700 transition">
+                    #Data Engineering
+                </a>
+            
+                <a href="../../tag/databricks/index.html"
+                   class="inline-flex items-center px-3 py-1 bg-gray-100 hover:bg-primary hover:text-white rounded-full text-sm text-gray-700 transition">
+                    #Databricks
+                </a>
+            
+        </div>
+    
+
+    <!-- Post Footer -->
+    <footer class="mt-12 pt-8 border-t border-gray-200">
+        <div class="flex items-center justify-between">
+            <a href="../../blog/index.html" 
+               class="inline-flex items-center text-primary font-medium hover:underline">
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+                Back to all posts
+            </a>
+            
+            <div class="flex items-center space-x-4">
+                <span class="text-sm text-gray-500">Share:</span>
+                <a href="https://www.linkedin.com/shareArticle?mini=true&url=http%3A//localhost/post/databricks-apps-dependencies-health-check/&title=Databricks%20Apps%20Now%20Deploy%20Without%20Downtime%3A%20Declare%20Your%20Dependencies%20and%20Add%20a%20Health%20Check" 
+                   target="_blank" rel="noopener"
+                   class="text-gray-400 hover:text-blue-700 transition">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Comments and likes (giscus). Set the category ID to empty to hide it. -->
+    
+    
+    <section class="mt-10" aria-label="Comments">
+        <script src="https://giscus.app/client.js"
+                data-repo="pradeepsingh87/pradeep-singh-blog"
+                data-repo-id="R_kgDORLJ8Ww"
+                data-category="Announcements"
+                data-category-id="DIC_kwDORLJ8W84DOivG"
+                data-mapping="pathname"
+                data-strict="1"
+                data-reactions-enabled="1"
+                data-emit-metadata="0"
+                data-input-position="bottom"
+                data-theme="light"
+                data-lang="en"
+                data-loading="lazy"
+                crossorigin="anonymous"
+                async></script>
+    </section>
+    
+</article>
+
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <p class="text-center text-gray-500 text-sm">
+                &copy; 2026 Pradeep Singh
+            </p>
+        </div>
+    </footer>
+    
+    
+</body>
+</html>
