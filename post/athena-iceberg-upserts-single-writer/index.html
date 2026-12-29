@@ -136,7 +136,7 @@
     
     <!-- Post Content -->
     <div class="prose prose-lg max-w-none">
-        <p>A pipeline sends updates to an <a href="https://docs.aws.amazon.com/athena/latest/ug/querying-iceberg.html">Apache Iceberg</a> table from Lambda, many at once, and queries start failing with <code>ICEBERG_COMMIT_ERROR</code>. It is a <a href="https://repost.aws/questions/QUzsAbcoAgR-KZbuGAHNRx3A/athena-iceberg-table-commit-error-with-lambda-service">question on AWS re:Post</a>, and a cousin of another about <a href="https://repost.aws/questions/QUR91RCTzCTyif5PhQYtbSLA/iceberg-table-compaction-error">compaction failing on a table that gets regular <code>MERGE</code>s</a>.</p>
+        <p>A pipeline updates an <a href="https://docs.aws.amazon.com/athena/latest/ug/querying-iceberg.html">Apache Iceberg</a> table with many queries at once. It works in testing, then under load queries start failing with <code>ICEBERG_COMMIT_ERROR</code>. Compaction can get caught in the same way on a table that takes regular <code>MERGE</code>s.</p>
 <p>AWS says the error <a href="https://repost.aws/knowledge-center/athena-iceberg-table-error">can occur when parallel statements modify the same files</a>, and advises running updates one at a time, with retries. This post turns that advice into a design you can deploy.</p>
 <h2>The idea</h2>
 <p>Producers should not commit to the table. They write files. One function commits, and it is also the only thing that compacts and vacuums, so maintenance never races your updates.</p>
@@ -355,7 +355,7 @@ GROUP BY 1;
 <p><strong>One source row per order.</strong> Athena <a href="https://docs.aws.amazon.com/athena/latest/ug/merge-into-statement.html">raises an error when a target row matches more than one source row</a>. The <code>row_number</code> query keeps the newest change.</p>
 <p><strong>Overlapping windows.</strong> Every run rereads the last three arrival hours. Nothing tracks which files were processed, because it does not need to: a change that was already applied fails the <code>updated_at</code> test and does nothing. After an outage longer than the window, raise <code>LOOKBACK_HOURS</code> for a run.</p>
 <p><strong>A date bound on the target.</strong> Without it, <code>MERGE</code> has no reason to skip old days. The function first asks for the oldest order day in the window, then writes it into the statement as a literal. The same bound is applied to the source. That matters: a file for an older order could arrive between the two queries, and without the source filter it would miss the match and be inserted a second time. With it, that row waits for the next run.</p>
-<p><strong>A narrow retry.</strong> Only a lost commit, or <a href="https://www.repost.aws/questions/QUBKnW1ijKQZe0Hmo8V-CjVg/got-error-when-running-vacuum-to-removed-expired-files-for-iceberg-in-athena"><code>VACUUM</code> asking for another run</a>, is retried. A syntax or permission error fails immediately.</p>
+<p><strong>A narrow retry.</strong> Only a lost commit, or an <code>ICEBERG_VACUUM_MORE_RUNS_NEEDED</code> result from <code>VACUUM</code>, is retried. A syntax or permission error fails immediately.</p>
 <h2>4. Deploy it</h2>
 <pre><code class="language-yaml"># template.yaml, next to app.py
 AWSTemplateFormatVersion: '2010-09-09'

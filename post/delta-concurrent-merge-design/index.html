@@ -136,7 +136,7 @@
     
     <!-- Post Content -->
     <div class="prose prose-lg max-w-none">
-        <p>"Six jobs write different keys to the same table, and some of them still fail." That is, in short, a <a href="https://community.databricks.com/t5/data-engineering/concurrentappendexception-on-parallel-merge-into-the-same-delta/td-p/168643">recent Databricks Community question</a>, and a <a href="https://community.databricks.com/t5/data-engineering/guidance-on-resolving-delta-lake-concurrency-exceptions-during/td-p/176561">team migrating from SSIS asked much the same</a>.</p>
+        <p>"Each job writes different keys, so why are some of them failing?" It is a common problem when several jobs <code>MERGE</code> into one Delta table: the rows never overlap, and <code>ConcurrentAppendException</code> shows up anyway.</p>
 <p>The surprise is understandable. Different keys sounds like it should mean no conflict. It does not, and the fix is a design decision more than a setting.</p>
 <p>In this post you will see why it happens, then build two designs: one where many jobs <code>MERGE</code> directly, and one where only a single job does.</p>
 <h2>Why different rows still collide</h2>
