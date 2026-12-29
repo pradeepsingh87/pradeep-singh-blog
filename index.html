@@ -187,6 +187,62 @@
                         December 29, 2026
                     </div>
                     <h3 class="text-lg font-semibold text-gray-900 mb-2 line-clamp-2">
+                        <a href="post/delta-concurrent-merge-design/index.html" class="hover:text-primary transition">
+                            Many Jobs, One Delta Table: Designing MERGE Pipelines That Survive Concurrent Writes
+                        </a>
+                    </h3>
+                    
+                    <p class="text-gray-600 text-sm line-clamp-3 mb-4">Why parallel MERGE jobs fail with ConcurrentAppendException even on different rows, and two designs that fix it, with table DDL, PySpark code and diagrams.</p>
+                    
+                    <a href="post/delta-concurrent-merge-design/index.html" 
+                       class="inline-flex items-center text-primary text-sm font-medium hover:underline">
+                        Read more
+                        <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                </div>
+            </article>
+            
+            <article class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-lg transition group">
+                
+                <div class="p-5">
+                    <div class="flex items-center text-sm text-gray-500 mb-3">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        December 29, 2026
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2 line-clamp-2">
+                        <a href="post/athena-iceberg-upserts-single-writer/index.html" class="hover:text-primary transition">
+                            Many Producers, One Iceberg Table: Athena Upserts Without ICEBERG_COMMIT_ERROR
+                        </a>
+                    </h3>
+                    
+                    <p class="text-gray-600 text-sm line-clamp-3 mb-4">Parallel updates to an Iceberg table can fail at commit. A single-writer design on S3, Athena and Lambda, with DDL, code, a SAM template and diagrams.</p>
+                    
+                    <a href="post/athena-iceberg-upserts-single-writer/index.html" 
+                       class="inline-flex items-center text-primary text-sm font-medium hover:underline">
+                        Read more
+                        <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                </div>
+            </article>
+            
+            <article class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-lg transition group">
+                
+                <div class="p-5">
+                    <div class="flex items-center text-sm text-gray-500 mb-3">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        December 29, 2026
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2 line-clamp-2">
                         <a href="post/claude-sonnet-5-6-migration-400-errors/index.html" class="hover:text-primary transition">
                             Moving to Claude Sonnet 5.6: Fix the 400 Errors Before You Switch
                         </a>
@@ -195,62 +251,6 @@
                     <p class="text-gray-600 text-sm line-clamp-3 mb-4">Changing the model ID is not enough. Here are the request settings Claude Sonnet 5.6 rejects, what to send instead, and how to read the reply.</p>
                     
                     <a href="post/claude-sonnet-5-6-migration-400-errors/index.html" 
-                       class="inline-flex items-center text-primary text-sm font-medium hover:underline">
-                        Read more
-                        <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                        </svg>
-                    </a>
-                </div>
-            </article>
-            
-            <article class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-lg transition group">
-                
-                <div class="p-5">
-                    <div class="flex items-center text-sm text-gray-500 mb-3">
-                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-                                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                        </svg>
-                        December 28, 2026
-                    </div>
-                    <h3 class="text-lg font-semibold text-gray-900 mb-2 line-clamp-2">
-                        <a href="post/bedrock-knowledge-bases-rag-s3-vectors/index.html" class="hover:text-primary transition">
-                            RAG over S3 with Amazon Bedrock Knowledge Bases and S3 Vectors: Setup, Cost and Cleanup
-                        </a>
-                    </h3>
-                    
-                    <p class="text-gray-600 text-sm line-clamp-3 mb-4">Build a knowledge base over documents in S3, query it from Python, estimate what the vector store costs and delete everything, including the part Bedrock leaves behind.</p>
-                    
-                    <a href="post/bedrock-knowledge-bases-rag-s3-vectors/index.html" 
-                       class="inline-flex items-center text-primary text-sm font-medium hover:underline">
-                        Read more
-                        <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                        </svg>
-                    </a>
-                </div>
-            </article>
-            
-            <article class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-lg transition group">
-                
-                <div class="p-5">
-                    <div class="flex items-center text-sm text-gray-500 mb-3">
-                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-                                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                        </svg>
-                        December 28, 2026
-                    </div>
-                    <h3 class="text-lg font-semibold text-gray-900 mb-2 line-clamp-2">
-                        <a href="post/grok-api-429-ramp-limits-retry-after/index.html" class="hover:text-primary transition">
-                            Grok API 429s: Handling Ramp Limits and retry-after in Python
-                        </a>
-                    </h3>
-                    
-                    <p class="text-gray-600 text-sm line-clamp-3 mb-4">A Grok API request can get a 429 while you are under your RPS and TPM limits. Here is a Python retry loop that waits as long as the server asks.</p>
-                    
-                    <a href="post/grok-api-429-ramp-limits-retry-after/index.html" 
                        class="inline-flex items-center text-primary text-sm font-medium hover:underline">
                         Read more
                         <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">

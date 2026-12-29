@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Many Producers, One Iceberg Table: Athena Upserts Without ICEBERG_COMMIT_ERROR - Blog</title>
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        accent: '#8B5CF6'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Custom Styles -->
+    <style>
+        .prose img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 0.5rem;
+        }
+        .prose a {
+            color: #3B82F6;
+            text-decoration: underline;
+        }
+        .prose h1, .prose h2, .prose h3 {
+            color: #1F2937;
+            font-weight: 700;
+        }
+        .flash-message {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    
+    <link rel="stylesheet" href="../../static/css/custom.css">
+    
+    
+<meta name="description" content="Parallel updates to an Iceberg table can fail at commit. A single-writer design on S3, Athena and Lambda, with DDL, code, a SAM template and diagrams.">
+<meta property="og:title" content="Many Producers, One Iceberg Table: Athena Upserts Without ICEBERG_COMMIT_ERROR">
+<meta property="og:description" content="Parallel updates to an Iceberg table can fail at commit. A single-writer design on S3, Athena and Lambda, with DDL, code, a SAM template and diagrams.">
+
+
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center space-x-6">
+                    <a href="../../blog/index.html" class="text-xl font-bold text-gray-900 hover:text-primary transition">
+                        Pradeep Singh
+                    </a>
+                    <div class="hidden md:flex items-center space-x-4">
+                        <a href="../../index.html" class="text-gray-600 hover:text-primary transition font-medium">Home</a>
+                        <a href="../../blog/index.html" class="text-gray-600 hover:text-primary transition font-medium">Blog</a>
+                        <a href="../../tags/index.html" class="text-gray-600 hover:text-primary transition font-medium">Tags</a>
+                        <a href="../../about/index.html" class="text-gray-600 hover:text-primary transition font-medium">About</a>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <form action="../../search/index.html" method="GET" class="hidden sm:block">
+                        <input type="text" name="q" placeholder="Search..."
+                               class="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                    </form>
+                    
+                    
+                    
+                    <!-- Mobile menu button -->
+                    <button type="button" onclick="toggleMobileMenu()" class="md:hidden text-gray-600 hover:text-primary">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile Navigation -->
+            <div id="mobile-menu" class="hidden md:hidden border-t border-gray-200">
+                <div class="px-4 py-3 space-y-2">
+                    <a href="../../index.html" class="block text-gray-600 hover:text-primary transition font-medium py-2">Home</a>
+                    <a href="../../blog/index.html" class="block text-gray-600 hover:text-primary transition font-medium py-2">Blog</a>
+                    <a href="../../tags/index.html" class="block text-gray-600 hover:text-primary transition font-medium py-2">Tags</a>
+                    <a href="../../about/index.html" class="block text-gray-600 hover:text-primary transition font-medium py-2">About</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <script>
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+    </script>
+    
+    <!-- Flash Messages -->
+    
+        
+    
+    
+    <!-- Main Content -->
+    <main class="flex-grow">
+        
+<article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Post Header -->
+    <header class="mb-8">
+        <div class="flex items-center text-sm text-gray-500 mb-4">
+            <span>December 29, 2026</span>
+        </div>
+        
+        <h1 class="text-4xl font-bold text-gray-900 mb-4">Many Producers, One Iceberg Table: Athena Upserts Without ICEBERG_COMMIT_ERROR</h1>
+        
+        
+            <p class="text-xl text-gray-600">Parallel updates to an Iceberg table can fail at commit. A single-writer design on S3, Athena and Lambda, with DDL, code, a SAM template and diagrams.</p>
+        
+    </header>
+    
+    <!-- Featured Image -->
+    
+    
+    <!-- Post Content -->
+    <div class="prose prose-lg max-w-none">
+        <p>A pipeline sends updates to an <a href="https://docs.aws.amazon.com/athena/latest/ug/querying-iceberg.html">Apache Iceberg</a> table from Lambda, many at once, and queries start failing with <code>ICEBERG_COMMIT_ERROR</code>. It is a <a href="https://repost.aws/questions/QUzsAbcoAgR-KZbuGAHNRx3A/athena-iceberg-table-commit-error-with-lambda-service">question on AWS re:Post</a>, and a cousin of another about <a href="https://repost.aws/questions/QUR91RCTzCTyif5PhQYtbSLA/iceberg-table-compaction-error">compaction failing on a table that gets regular <code>MERGE</code>s</a>.</p>
+<p>AWS says the error <a href="https://repost.aws/knowledge-center/athena-iceberg-table-error">can occur when parallel statements modify the same files</a>, and advises running updates one at a time, with retries. This post turns that advice into a design you can deploy.</p>
+<h2>The idea</h2>
+<p>Producers should not commit to the table. They write files. One function commits, and it is also the only thing that compacts and vacuums, so maintenance never races your updates.</p>
+<p><img alt="Producers write files to an S3 landing area exposed as an external table. A scheduler invokes one writer Lambda with reserved concurrency 1, which runs Athena MERGE into an Iceberg table on S3 and Glue." src="/static/images/athena-iceberg-architecture.webp" /></p>
+<table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>Job</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S3 landing prefix</td>
+<td>Accepts changes from any number of producers</td>
+</tr>
+<tr>
+<td><code>orders_landing</code></td>
+<td>External table over those files</td>
+</tr>
+<tr>
+<td>Writer Lambda</td>
+<td>The single committer</td>
+</tr>
+<tr>
+<td>EventBridge Scheduler</td>
+<td>Triggers merge, optimize and vacuum</td>
+</tr>
+<tr>
+<td><code>orders</code></td>
+<td>Iceberg table that readers query</td>
+</tr>
+</tbody>
+</table>
+<p>The trade-off is latency. With a 15-minute schedule, a change can take that long, plus query time, to appear. If you need seconds, this is the wrong design.</p>
+<h2>1. Create the tables</h2>
+<p>Replace <code>YOUR_BUCKET</code>, create a database called <code>shop</code>, then run each statement in Athena engine version 3.</p>
+<pre><code class="language-sql">-- Run each statement separately in Athena engine version 3.
+CREATE TABLE shop.orders (
+  order_ts    timestamp,
+  order_id    string,
+  status      string,
+  amount      decimal(12,2),
+  updated_at  timestamp
+)
+PARTITIONED BY (day(order_ts))
+LOCATION 's3://YOUR_BUCKET/warehouse/orders/'
+TBLPROPERTIES ('table_type' = 'ICEBERG');
+
+CREATE EXTERNAL TABLE shop.orders_landing (
+  order_id    string,
+  order_ts    string,
+  status      string,
+  amount      decimal(12,2),
+  updated_at  string
+)
+PARTITIONED BY (dt string)
+ROW FORMAT SERDE 'org.openx.data.jsonserde.JsonSerDe'
+WITH SERDEPROPERTIES ('ignore.malformed.json' = 'true')
+LOCATION 's3://YOUR_BUCKET/landing/orders/'
+TBLPROPERTIES (
+  'projection.enabled'          = 'true',
+  'projection.dt.type'          = 'date',
+  'projection.dt.format'        = 'yyyy-MM-dd-HH',
+  'projection.dt.range'         = '2026-12-01-00,NOW',
+  'projection.dt.interval'      = '1',
+  'projection.dt.interval.unit' = 'HOURS',
+  'storage.location.template'   = 's3://YOUR_BUCKET/landing/orders/dt=${dt}/'
+);
+</code></pre>
+<p>The target is <a href="https://docs.aws.amazon.com/athena/latest/ug/querying-iceberg-creating-tables.html">partitioned by the day of <code>order_ts</code></a>, a value that must never change for an order. Keep the table under a folder, not at the bucket root, because <a href="https://docs.aws.amazon.com/athena/latest/ug/vacuum-statement.html"><code>VACUUM</code> needs that</a>.</p>
+<p>The landing table uses <a href="https://docs.aws.amazon.com/athena/latest/ug/partition-projection.html">partition projection</a>, so new hourly folders are queryable without registering partitions. Set the range to start when your pipeline does: data outside it silently returns no rows.</p>
+<h2>2. Write changes as files</h2>
+<pre><code class="language-python"># producer.py
+import json
+import uuid
+from datetime import datetime, timezone
+
+
+def landing_key(now):
+    # Partition by ARRIVAL hour, so a late event still lands in a fresh folder.
+    return f&quot;landing/orders/dt={now:%Y-%m-%d-%H}/{uuid.uuid4()}.json&quot;
+
+
+def put_changes(s3, bucket, changes, now=None):
+    &quot;&quot;&quot;Write one immutable JSON Lines file. No table, no commit, no conflict.&quot;&quot;&quot;
+    now = now or datetime.now(timezone.utc)
+    key = landing_key(now)
+    body = &quot;&quot;.join(json.dumps(change) + &quot;\n&quot; for change in changes)
+    s3.put_object(Bucket=bucket, Key=key, Body=body.encode())
+    return key
+</code></pre>
+<p>Each call writes a new object, so producers cannot conflict with each other. Timestamps go in as ISO 8601 strings with a time zone, such as <code>2026-12-28T14:05:00Z</code>, and <code>amount</code> as a number. <code>updated_at</code> must come from the source event. It decides which change wins.</p>
+<p>Small files are fine for a while, but add an S3 lifecycle rule to expire the landing prefix once you no longer need to replay it.</p>
+<h2>3. Merge, with one writer</h2>
+<p><img alt="One merge run: pick the last three arrival hours, find the oldest order day in those files, run MERGE with the newest change per order, and retry with backoff only on ICEBERG_COMMIT_ERROR." src="/static/images/athena-iceberg-merge-run.webp" /></p>
+<pre><code class="language-python"># app.py
+&quot;&quot;&quot;The single writer: the only code that commits to shop.orders.&quot;&quot;&quot;
+import os
+import random
+import time
+from datetime import datetime, timedelta, timezone
+
+LOOKBACK_HOURS = int(os.environ.get(&quot;LOOKBACK_HOURS&quot;, &quot;3&quot;))
+
+# Newest change per order among the recently arrived files.
+SOURCE = &quot;&quot;&quot;
+SELECT order_id, order_ts, status, amount, updated_at
+FROM (
+  SELECT *, row_number() OVER (
+           PARTITION BY order_id
+           ORDER BY updated_at DESC, status DESC, amount DESC) AS rn
+  FROM (
+    -- try() turns a bad timestamp into NULL instead of failing every run
+    SELECT order_id,
+           try(CAST(from_iso8601_timestamp(order_ts)
+                    AT TIME ZONE 'UTC' AS timestamp)) AS order_ts,
+           status,
+           amount,
+           try(CAST(from_iso8601_timestamp(updated_at)
+                    AT TIME ZONE 'UTC' AS timestamp)) AS updated_at
+    FROM shop.orders_landing
+    WHERE dt &gt;= '{since}'
+  )
+  WHERE order_id IS NOT NULL
+    AND order_ts IS NOT NULL
+    AND updated_at IS NOT NULL
+)
+WHERE rn = 1
+&quot;&quot;&quot;
+
+OLDEST = &quot;SELECT date_format(min(order_ts), '%Y-%m-%d') FROM (&quot; + SOURCE + &quot;)&quot;
+
+MERGE = &quot;&quot;&quot;
+MERGE INTO shop.orders t
+USING (
+  SELECT * FROM (&quot;&quot;&quot; + SOURCE + &quot;&quot;&quot;)
+  WHERE order_ts &gt;= TIMESTAMP '{oldest} 00:00:00'  -- same bound as below
+) s
+ON  t.order_id = s.order_id
+AND t.order_ts = s.order_ts
+AND t.order_ts &gt;= TIMESTAMP '{oldest} 00:00:00'
+WHEN MATCHED AND s.updated_at &gt; t.updated_at THEN
+  UPDATE SET status = s.status, amount = s.amount, updated_at = s.updated_at
+WHEN NOT MATCHED THEN
+  INSERT (order_id, order_ts, status, amount, updated_at)
+  VALUES (s.order_id, s.order_ts, s.status, s.amount, s.updated_at)
+&quot;&quot;&quot;
+
+MAINTENANCE = {
+    &quot;optimize&quot;: &quot;OPTIMIZE shop.orders REWRITE DATA USING BIN_PACK&quot;,
+    &quot;vacuum&quot;: &quot;VACUUM shop.orders&quot;,
+}
+
+
+def run_query(athena, sql, sleep=time.sleep):
+    &quot;&quot;&quot;Start a query, wait for it, and return its id.&quot;&quot;&quot;
+    query_id = athena.start_query_execution(
+        QueryString=sql,
+        WorkGroup=os.environ.get(&quot;WORKGROUP&quot;, &quot;primary&quot;),
+    )[&quot;QueryExecutionId&quot;]
+    while True:
+        status = athena.get_query_execution(
+            QueryExecutionId=query_id)[&quot;QueryExecution&quot;][&quot;Status&quot;]
+        if status[&quot;State&quot;] == &quot;SUCCEEDED&quot;:
+            return query_id
+        if status[&quot;State&quot;] in (&quot;FAILED&quot;, &quot;CANCELLED&quot;):
+            raise RuntimeError(status.get(&quot;StateChangeReason&quot;, status[&quot;State&quot;]))
+        sleep(2)
+
+
+# A commit that lost a race, or a VACUUM that has more left to remove.
+RETRYABLE = (&quot;ICEBERG_COMMIT_ERROR&quot;, &quot;ICEBERG_VACUUM_MORE_RUNS_NEEDED&quot;)
+
+
+def commit_with_retry(athena, sql, attempts=4, sleep=time.sleep):
+    for attempt in range(1, attempts + 1):
+        try:
+            return run_query(athena, sql, sleep)
+        except RuntimeError as error:
+            if attempt == attempts or not any(c in str(error) for c in RETRYABLE):
+                raise
+            sleep(random.uniform(0, 2 ** attempt * 5))
+
+
+def merge(athena, now, sleep=time.sleep):
+    since = f&quot;{now - timedelta(hours=LOOKBACK_HOURS):%Y-%m-%d-%H}&quot;
+    query_id = run_query(athena, OLDEST.format(since=since), sleep)
+    rows = athena.get_query_results(QueryExecutionId=query_id)[&quot;ResultSet&quot;][&quot;Rows&quot;]
+    oldest = rows[1][&quot;Data&quot;][0].get(&quot;VarCharValue&quot;)  # rows[0] is the header
+    if oldest is None:
+        return &quot;nothing to merge&quot;
+    commit_with_retry(athena, MERGE.format(since=since, oldest=oldest), sleep=sleep)
+    return f&quot;merged files since {since}&quot;
+
+
+def handler(event, context):
+    import boto3
+
+    athena = boto3.client(&quot;athena&quot;)
+    task = event.get(&quot;task&quot;, &quot;merge&quot;)
+    if task == &quot;merge&quot;:
+        return merge(athena, datetime.now(timezone.utc))
+    commit_with_retry(athena, MAINTENANCE[task])
+    return f&quot;{task} done&quot;
+</code></pre>
+<p>Save the code as <code>app.py</code>. Five decisions are worth explaining.</p>
+<p><strong>Bad records do not block good ones.</strong> Timestamps are converted to UTC, so offsets compare correctly. A line with a missing key or an unreadable timestamp is skipped, and malformed JSON is ignored by the table. Skipped is not fixed, so count them:</p>
+<pre><code class="language-sql">SELECT &quot;$path&quot; AS file, count(*) AS rejected
+FROM shop.orders_landing
+WHERE order_id IS NULL
+   OR try(from_iso8601_timestamp(order_ts)) IS NULL
+   OR try(from_iso8601_timestamp(updated_at)) IS NULL
+GROUP BY 1;
+</code></pre>
+<p><strong>One source row per order.</strong> Athena <a href="https://docs.aws.amazon.com/athena/latest/ug/merge-into-statement.html">raises an error when a target row matches more than one source row</a>. The <code>row_number</code> query keeps the newest change.</p>
+<p><strong>Overlapping windows.</strong> Every run rereads the last three arrival hours. Nothing tracks which files were processed, because it does not need to: a change that was already applied fails the <code>updated_at</code> test and does nothing. After an outage longer than the window, raise <code>LOOKBACK_HOURS</code> for a run.</p>
+<p><strong>A date bound on the target.</strong> Without it, <code>MERGE</code> has no reason to skip old days. The function first asks for the oldest order day in the window, then writes it into the statement as a literal. The same bound is applied to the source. That matters: a file for an older order could arrive between the two queries, and without the source filter it would miss the match and be inserted a second time. With it, that row waits for the next run.</p>
+<p><strong>A narrow retry.</strong> Only a lost commit, or <a href="https://www.repost.aws/questions/QUBKnW1ijKQZe0Hmo8V-CjVg/got-error-when-running-vacuum-to-removed-expired-files-for-iceberg-in-athena"><code>VACUUM</code> asking for another run</a>, is retried. A syntax or permission error fails immediately.</p>
+<h2>4. Deploy it</h2>
+<pre><code class="language-yaml"># template.yaml, next to app.py
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Parameters:
+  Bucket:
+    Type: String
+
+Resources:
+  Writer:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: python3.13
+      Handler: app.handler
+      CodeUri: .
+      Timeout: 900
+      ReservedConcurrentExecutions: 1   # one writer, ever
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - athena:StartQueryExecution
+                - athena:GetQueryExecution
+                - athena:GetQueryResults
+              Resource: !Sub arn:aws:athena:${AWS::Region}:${AWS::AccountId}:workgroup/primary
+            - Effect: Allow
+              Action: [glue:GetDatabase, glue:GetTable, glue:GetPartitions, glue:UpdateTable]
+              Resource:
+                - !Sub arn:aws:glue:${AWS::Region}:${AWS::AccountId}:catalog
+                - !Sub arn:aws:glue:${AWS::Region}:${AWS::AccountId}:database/shop
+                - !Sub arn:aws:glue:${AWS::Region}:${AWS::AccountId}:table/shop/*
+            - Effect: Allow
+              Action: [s3:GetBucketLocation, s3:ListBucket]
+              Resource: !Sub arn:aws:s3:::${Bucket}
+            - Effect: Allow
+              Action: [s3:GetObject, s3:PutObject, s3:DeleteObject, s3:AbortMultipartUpload]
+              Resource: !Sub arn:aws:s3:::${Bucket}/*
+      Events:
+        Merge:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: rate(15 minutes)
+            Input: '{&quot;task&quot;: &quot;merge&quot;}'
+        Optimize:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: cron(7 * * * ? *)
+            Input: '{&quot;task&quot;: &quot;optimize&quot;}'
+        Vacuum:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: cron(37 3 * * ? *)
+            Input: '{&quot;task&quot;: &quot;vacuum&quot;}'
+</code></pre>
+<pre><code class="language-bash">sam build
+sam deploy --guided --parameter-overrides Bucket=YOUR_BUCKET
+</code></pre>
+<p><a href="https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html">Reserved concurrency</a> of 1 is the whole locking strategy. Lambda must keep 100 units unreserved, so an account with a very low concurrency limit needs a quota increase before this deploys. If the hourly optimize fires while a merge is running, the invocation is throttled rather than run alongside it. For <a href="https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html">asynchronous invocations</a>, Lambda keeps retrying throttled events for up to 6 hours by default.</p>
+<p>The function assumes the <code>primary</code> workgroup has a query result location in the same bucket. If your results live elsewhere, grant access to that bucket too. Treat the IAM policy as a starting point, and adjust it for Lake Formation or KMS encryption.</p>
+<p>One limit to know: if a run hits the 15-minute timeout, the Athena query can keep going after the function stops. The next run may then collide with it. The retry covers that, and the <code>updated_at</code> condition keeps the result correct. If merges regularly run that long, move the polling loop to Step Functions.</p>
+<h2>5. Look after the table</h2>
+<p>Athena's <code>MERGE</code> uses <a href="https://docs.aws.amazon.com/athena/latest/ug/querying-iceberg-updating-iceberg-table-data.html">merge-on-read with positional deletes</a>, so changed rows leave delete files behind.</p>
+<ul>
+<li><strong><a href="https://docs.aws.amazon.com/athena/latest/ug/optimize-statement.html"><code>OPTIMIZE</code></a></strong> rewrites data files and applies those deletes. It is billed by data scanned. As the table grows, limit it with a <code>WHERE</code> on the partition column so it finishes well inside the timeout.</li>
+<li><strong><a href="https://docs.aws.amazon.com/athena/latest/ug/vacuum-statement.html"><code>VACUUM</code></a></strong> expires snapshots and removes orphan files. By default, snapshots older than 5 days go, and with them time travel to those points. It needs <code>s3:DeleteObject</code>, and without it the query succeeds but files stay.</li>
+</ul>
+<h2>What to watch</h2>
+<ul>
+<li><strong>Another writer.</strong> A Spark job or a person running <code>UPDATE</code> bypasses your lock. Athena supports <a href="https://docs.aws.amazon.com/athena/latest/ug/querying-iceberg.html">only AWS Glue optimistic locking</a>, and writers using another lock implementation can cause data loss.</li>
+<li><strong>A changed partition value.</strong> If <code>order_ts</code> can change for an order, this match condition will create duplicates.</li>
+<li><strong>Deletes.</strong> Carry them as a status such as <code>cancelled</code>. A hard delete followed by a late update would bring the row back.</li>
+<li><strong>Failed runs.</strong> Alarm on the function's errors, and check that the newest <code>updated_at</code> in the table keeps moving.</li>
+</ul>
+<p>A quick health query:</p>
+<pre><code class="language-sql">SELECT count(*) AS rows_total,
+       count(DISTINCT order_id) AS orders,
+       max(updated_at) AS newest_change
+FROM shop.orders;
+</code></pre>
+<p>The first two numbers should match.</p>
+<h2>Clean up</h2>
+<p>Delete the SAM stack first, so nothing keeps writing:</p>
+<pre><code class="language-bash">sam delete
+</code></pre>
+<p>Then drop both tables, <code>DROP TABLE shop.orders;</code> and <code>DROP TABLE shop.orders_landing;</code>. Dropping the external table leaves its files in S3, so remove the <code>landing/</code> and query result prefixes yourself, and check that <code>warehouse/orders/</code> is empty.</p>
+<h2>When to choose something else</h2>
+<p>If you have one producer and modest volume, a scheduled <code>MERGE</code> without Lambda may be enough. If you need many concurrent committers or second-level latency, look at a streaming engine that owns the writes. The single-writer design earns its place in between: many sources, one table, and freshness measured in minutes.</p>
+    </div>
+
+    
+        <div class="mt-8 flex flex-wrap items-center gap-2">
+            <span class="text-sm text-gray-500 mr-1">Tags:</span>
+            
+                <a href="../../tag/apache-iceberg/index.html"
+                   class="inline-flex items-center px-3 py-1 bg-gray-100 hover:bg-primary hover:text-white rounded-full text-sm text-gray-700 transition">
+                    #Apache Iceberg
+                </a>
+            
+                <a href="../../tag/aws/index.html"
+                   class="inline-flex items-center px-3 py-1 bg-gray-100 hover:bg-primary hover:text-white rounded-full text-sm text-gray-700 transition">
+                    #AWS
+                </a>
+            
+                <a href="../../tag/data-engineering/index.html"
+                   class="inline-flex items-center px-3 py-1 bg-gray-100 hover:bg-primary hover:text-white rounded-full text-sm text-gray-700 transition">
+                    #Data Engineering
+                </a>
+            
+        </div>
+    
+
+    <!-- Post Footer -->
+    <footer class="mt-12 pt-8 border-t border-gray-200">
+        <div class="flex items-center justify-between">
+            <a href="../../blog/index.html" 
+               class="inline-flex items-center text-primary font-medium hover:underline">
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+                Back to all posts
+            </a>
+            
+            <div class="flex items-center space-x-4">
+                <span class="text-sm text-gray-500">Share:</span>
+                <a href="https://www.linkedin.com/shareArticle?mini=true&url=http%3A//localhost/post/athena-iceberg-upserts-single-writer/&title=Many%20Producers%2C%20One%20Iceberg%20Table%3A%20Athena%20Upserts%20Without%20ICEBERG_COMMIT_ERROR" 
+                   target="_blank" rel="noopener"
+                   class="text-gray-400 hover:text-blue-700 transition">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Comments and likes (giscus). Set the category ID to empty to hide it. -->
+    
+    
+    <section class="mt-10" aria-label="Comments">
+        <script src="https://giscus.app/client.js"
+                data-repo="pradeepsingh87/pradeep-singh-blog"
+                data-repo-id="R_kgDORLJ8Ww"
+                data-category="Announcements"
+                data-category-id="DIC_kwDORLJ8W84DOivG"
+                data-mapping="pathname"
+                data-strict="1"
+                data-reactions-enabled="1"
+                data-emit-metadata="0"
+                data-input-position="bottom"
+                data-theme="light"
+                data-lang="en"
+                data-loading="lazy"
+                crossorigin="anonymous"
+                async></script>
+    </section>
+    
+</article>
+
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <p class="text-center text-gray-500 text-sm">
+                &copy; 2026 Pradeep Singh
+            </p>
+        </div>
+    </footer>
+    
+    
+</body>
+</html>
