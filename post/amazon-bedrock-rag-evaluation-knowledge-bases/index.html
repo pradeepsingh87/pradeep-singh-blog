@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluating Amazon Bedrock RAG Answers: Retrieval and Answer Scores with Knowledge Base Evaluation Jobs - Blog</title>
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        accent: '#8B5CF6'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Custom Styles -->
+    <style>
+        .prose img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 0.5rem;
+        }
+        .prose a {
+            color: #3B82F6;
+            text-decoration: underline;
+        }
+        .prose h1, .prose h2, .prose h3 {
+            color: #1F2937;
+            font-weight: 700;
+        }
+        .flash-message {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    
+    <link rel="stylesheet" href="../../static/css/custom.css">
+    
+    
+<meta name="description" content="Build a small question set, run a retrieve-only and a retrieve-and-generate evaluation job on a Bedrock knowledge base, and use the scores to find which half of your RAG system to fix.">
+<meta property="og:title" content="Evaluating Amazon Bedrock RAG Answers: Retrieval and Answer Scores with Knowledge Base Evaluation Jobs">
+<meta property="og:description" content="Build a small question set, run a retrieve-only and a retrieve-and-generate evaluation job on a Bedrock knowledge base, and use the scores to find which half of your RAG system to fix.">
+
+
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center space-x-6">
+                    <a href="../../blog/index.html" class="text-xl font-bold text-gray-900 hover:text-primary transition">
+                        Pradeep Singh
+                    </a>
+                    <div class="hidden md:flex items-center space-x-4">
+                        <a href="../../index.html" class="text-gray-600 hover:text-primary transition font-medium">Home</a>
+                        <a href="../../blog/index.html" class="text-gray-600 hover:text-primary transition font-medium">Blog</a>
+                        <a href="../../tags/index.html" class="text-gray-600 hover:text-primary transition font-medium">Tags</a>
+                        <a href="../../about/index.html" class="text-gray-600 hover:text-primary transition font-medium">About</a>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <form action="../../search/index.html" method="GET" class="hidden sm:block">
+                        <input type="text" name="q" placeholder="Search..."
+                               class="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                    </form>
+                    
+                    
+                    
+                    <!-- Mobile menu button -->
+                    <button type="button" onclick="toggleMobileMenu()" class="md:hidden text-gray-600 hover:text-primary">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile Navigation -->
+            <div id="mobile-menu" class="hidden md:hidden border-t border-gray-200">
+                <div class="px-4 py-3 space-y-2">
+                    <a href="../../index.html" class="block text-gray-600 hover:text-primary transition font-medium py-2">Home</a>
+                    <a href="../../blog/index.html" class="block text-gray-600 hover:text-primary transition font-medium py-2">Blog</a>
+                    <a href="../../tags/index.html" class="block text-gray-600 hover:text-primary transition font-medium py-2">Tags</a>
+                    <a href="../../about/index.html" class="block text-gray-600 hover:text-primary transition font-medium py-2">About</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <script>
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+    </script>
+    
+    <!-- Flash Messages -->
+    
+        
+    
+    
+    <!-- Main Content -->
+    <main class="flex-grow">
+        
+<article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Post Header -->
+    <header class="mb-8">
+        <div class="flex items-center text-sm text-gray-500 mb-4">
+            <span>December 31, 2026</span>
+        </div>
+        
+        <h1 class="text-4xl font-bold text-gray-900 mb-4">Evaluating Amazon Bedrock RAG Answers: Retrieval and Answer Scores with Knowledge Base Evaluation Jobs</h1>
+        
+        
+            <p class="text-xl text-gray-600">Build a small question set, run a retrieve-only and a retrieve-and-generate evaluation job on a Bedrock knowledge base, and use the scores to find which half of your RAG system to fix.</p>
+        
+    </header>
+    
+    <!-- Featured Image -->
+    
+    
+    <!-- Post Content -->
+    <div class="prose prose-lg max-w-none">
+        <p>A retrieval augmented generation (RAG) app is easy to demo. You ask three questions, the answers sound right, and someone asks when it can go to users. The harder question is how you would know if it got worse after you changed the chunking, the model or the documents.</p>
+<p>In Amazon Bedrock, a knowledge base handles the retrieval half of RAG: it searches your documents and hands the matching passages to a model, which writes the reply. A wrong reply can start in either half. The search may have missed the right passage, or the model may have had it and said something else. Reading answers one by one rarely tells you which.</p>
+<p><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation-kb.html">Knowledge base evaluation jobs</a> score both halves. You supply questions and the answers you expect, Bedrock runs them against your knowledge base, and a judge model grades the results. This post is for people who have a knowledge base answering questions and need better evidence than a few spot checks. You will build a question set, start both kinds of job from Python and learn where to look when a score is low. If you don't have a knowledge base yet, <a href="/post/bedrock-knowledge-bases-rag-s3-vectors/">set one up over documents in S3</a> first.</p>
+<h2>Why run two evaluation jobs</h2>
+<p>A retrieve-only job looks at the passages the search returns. A retrieve-and-generate job also looks at the answer written from them. Running both on the same questions lets you separate a search problem from a writing problem.</p>
+<p><img alt="One question set in S3 feeds a retrieve-only job and a retrieve-and-generate job. A judge model scores both, giving retrieval scores and answer scores from 0 to 1." src="/static/images/bedrock-rag-evaluation-jobs.webp" /></p>
+<p>The retrieve-only job has <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-evaluation-metrics.html">two built-in metrics</a>. Context relevance measures how relevant the retrieved text is to the question. Context coverage measures how much of the information in your expected answer the retrieved text contains.</p>
+<p>The retrieve-and-generate job has a longer list. These five are a sensible start:</p>
+<ul>
+<li><strong>Correctness:</strong> how accurate the answer is.</li>
+<li><strong>Completeness:</strong> whether it covers all parts of the question.</li>
+<li><strong>Faithfulness:</strong> how well it avoids making things up, judged against the retrieved text.</li>
+<li><strong>Citation precision:</strong> how many of the cited passages were cited correctly.</li>
+<li><strong>Citation coverage:</strong> how well the cited passages support the answer, and whether citations are missing.</li>
+</ul>
+<h2>Write the question set</h2>
+<p>This is the part worth your time, because every score depends on it. Start with questions your users are likely to ask. Include some that need two documents, some with exact names or codes, and some your documents cannot answer, so you can see what the system does then.</p>
+<p>For each question, write the answer a good system should give. It is easy to paste the passage you hope to retrieve instead, but AWS says the <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-evaluation-prompt-retrieve.html">reference response</a> is the expected end-to-end answer, not the expected chunks.</p>
+<p>Put them in <code>questions.csv</code> with two columns:</p>
+<pre><code class="language-csv">question,answer
+&quot;What is our refund window?&quot;,&quot;Replace this with the answer your documents support.&quot;
+</code></pre>
+<p>Bedrock reads a JSON Lines file from S3, one conversation per line, and the script below does the conversion. One job takes <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-evaluation-prompt-retrieve-generate.html">up to 1,000 prompts</a>, but a few dozen questions you have checked carefully are a better first run than hundreds you haven't.</p>
+<h2>Set up access</h2>
+<p>You need an S3 bucket for the dataset and results, access to both models in your Region, and an <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/rag-eval-service-roles.html">IAM service role</a> that Bedrock can assume. The role must be able to invoke the judge and answer models, call <code>Retrieve</code> and <code>RetrieveAndGenerate</code> on your knowledge base, read the dataset and write the results. You <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-evaluation-create.html">don't need CORS</a> on the bucket for this kind of job.</p>
+<p>The script uses Amazon Nova Pro as the judge, one of the <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation-kb.html">supported evaluator models</a>.</p>
+<h2>Start both jobs from Python</h2>
+<p>Save this as <code>evaluate.py</code> next to <code>questions.csv</code>. Set <code>KB_ID</code>, <code>MODEL_ARN</code> (the model that writes answers), <code>ROLE_ARN</code> and <code>BUCKET</code>, then run it with boto3 installed.</p>
+<pre><code class="language-python">&quot;&quot;&quot;Turn questions.csv into an evaluation dataset and start two Bedrock RAG evaluation jobs.
+
+questions.csv needs two columns: question, answer (the reply you expect).
+Needs: boto3, and KB_ID, MODEL_ARN, ROLE_ARN and BUCKET in the environment.
+&quot;&quot;&quot;
+import csv
+import json
+import os
+import time
+
+import boto3
+
+JUDGE = &quot;amazon.nova-pro-v1:0&quot;
+KEY = &quot;rag-eval/questions.jsonl&quot;
+
+
+def to_jsonl(rows):
+    lines = []
+    for row in rows:
+        turn = {
+            &quot;prompt&quot;: {&quot;content&quot;: [{&quot;text&quot;: row[&quot;question&quot;]}]},
+            &quot;referenceResponses&quot;: [{&quot;content&quot;: [{&quot;text&quot;: row[&quot;answer&quot;]}]}],
+        }
+        lines.append(json.dumps({&quot;conversationTurns&quot;: [turn]}))
+    return &quot;\n&quot;.join(lines) + &quot;\n&quot;
+
+
+def job_request(name, rag_config, metrics, bucket, role_arn):
+    return {
+        &quot;jobName&quot;: name,
+        &quot;roleArn&quot;: role_arn,
+        &quot;applicationType&quot;: &quot;RagEvaluation&quot;,
+        &quot;evaluationConfig&quot;: {&quot;automated&quot;: {
+            &quot;datasetMetricConfigs&quot;: [{
+                &quot;taskType&quot;: &quot;General&quot;,
+                &quot;dataset&quot;: {&quot;name&quot;: &quot;questions&quot;,
+                            &quot;datasetLocation&quot;: {&quot;s3Uri&quot;: f&quot;s3://{bucket}/{KEY}&quot;}},
+                &quot;metricNames&quot;: [f&quot;Builtin.{m}&quot; for m in metrics],
+            }],
+            &quot;evaluatorModelConfig&quot;: {
+                &quot;bedrockEvaluatorModels&quot;: [{&quot;modelIdentifier&quot;: JUDGE}]},
+        }},
+        &quot;inferenceConfig&quot;: {&quot;ragConfigs&quot;: [{&quot;knowledgeBaseConfig&quot;: rag_config}]},
+        &quot;outputDataConfig&quot;: {&quot;s3Uri&quot;: f&quot;s3://{bucket}/rag-eval/results/&quot;},
+    }
+
+
+def requests(kb_id, model_arn, bucket, role_arn, results=5):
+    search = {&quot;vectorSearchConfiguration&quot;: {&quot;numberOfResults&quot;: results}}
+    stamp = time.strftime(&quot;%Y%m%d-%H%M%S&quot;)
+    retrieval = {&quot;retrieveConfig&quot;: {
+        &quot;knowledgeBaseId&quot;: kb_id,
+        &quot;knowledgeBaseRetrievalConfiguration&quot;: search}}
+    answers = {&quot;retrieveAndGenerateConfig&quot;: {
+        &quot;type&quot;: &quot;KNOWLEDGE_BASE&quot;,
+        &quot;knowledgeBaseConfiguration&quot;: {
+            &quot;knowledgeBaseId&quot;: kb_id,
+            &quot;modelArn&quot;: model_arn,
+            &quot;retrievalConfiguration&quot;: search}}}
+    return [
+        job_request(f&quot;retrieval-{stamp}&quot;, retrieval,
+                    [&quot;ContextRelevance&quot;, &quot;ContextCoverage&quot;], bucket, role_arn),
+        job_request(f&quot;answers-{stamp}&quot;, answers,
+                    [&quot;Correctness&quot;, &quot;Completeness&quot;, &quot;Faithfulness&quot;,
+                     &quot;CitationPrecision&quot;, &quot;CitationCoverage&quot;], bucket, role_arn),
+    ]
+
+
+def main():
+    bucket = os.environ[&quot;BUCKET&quot;]
+    with open(&quot;questions.csv&quot;, newline=&quot;&quot;, encoding=&quot;utf-8&quot;) as f:
+        body = to_jsonl(csv.DictReader(f))
+    boto3.client(&quot;s3&quot;).put_object(Bucket=bucket, Key=KEY, Body=body.encode(&quot;utf-8&quot;))
+
+    bedrock = boto3.client(&quot;bedrock&quot;)
+    for request in requests(os.environ[&quot;KB_ID&quot;], os.environ[&quot;MODEL_ARN&quot;],
+                            bucket, os.environ[&quot;ROLE_ARN&quot;]):
+        arn = bedrock.create_evaluation_job(**request)[&quot;jobArn&quot;]
+        print(request[&quot;jobName&quot;], arn)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+<p>Both jobs retrieve five results. Match that number, and the answer model, to what your app uses, or you will be grading a different system from the one you ship. If your app sets its own prompt template or filters, add them to the job as well.</p>
+<p>You can also create the same jobs <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-evaluation-create-randg-custom.html">in the Bedrock console</a>, which can create the service role for you.</p>
+<h2>Read the scores</h2>
+<p>Check progress with <a href="https://docs.aws.amazon.com/bedrock/latest/APIReference/API_GetEvaluationJob.html"><code>get_evaluation_job</code></a>, using the ARN the script prints. When a job has finished, open its <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-eval-llm-results.html">report card</a> in the console.</p>
+<p>Each score is between 0 and 1 and is an average across your questions. A higher number means more of that characteristic, which matters if you add metrics such as refusal, where more is not better. The report also shows how the scores are spread. Look there before trusting an average, since a few complete failures can hide among many good answers.</p>
+<p>Then work from the pattern. These are starting points rather than rules:</p>
+<p><img alt="Low context coverage: check sync, chunking and result count. Low context relevance: fewer results or filters. Low faithfulness: check the prompt template and model. Faithful but incorrect: check for a stale file or a wrong reference answer." src="/static/images/bedrock-rag-evaluation-diagnosis.png" /></p>
+<p>Fix retrieval first. If the needed facts never reach the model, a better prompt cannot put them there.</p>
+<p>Faithfulness and correctness are worth reading together. An answer can stick closely to the retrieved text and still be wrong because that text is out of date.</p>
+<h2>Make it a habit</h2>
+<p>Keep the question set in version control. When you change something, change one thing, rerun both jobs and compare the report cards with the previous run. Add a question every time a user finds a bad answer.</p>
+<p>The judge is a model too, so read the explanations behind a sample of low and high scores before you treat a small difference as real. Set your own bar from a run you have reviewed by hand. What counts as good enough depends on what a wrong answer costs your users.</p>
+<p>The jobs call models in your account, so check the <a href="https://aws.amazon.com/bedrock/pricing/">Bedrock pricing page</a> before a large run, and delete old results from S3 when you no longer need them.</p>
+    </div>
+
+    
+        <div class="mt-8 flex flex-wrap items-center gap-2">
+            <span class="text-sm text-gray-500 mr-1">Tags:</span>
+            
+                <a href="../../tag/amazon-bedrock/index.html"
+                   class="inline-flex items-center px-3 py-1 bg-gray-100 hover:bg-primary hover:text-white rounded-full text-sm text-gray-700 transition">
+                    #Amazon Bedrock
+                </a>
+            
+                <a href="../../tag/aws/index.html"
+                   class="inline-flex items-center px-3 py-1 bg-gray-100 hover:bg-primary hover:text-white rounded-full text-sm text-gray-700 transition">
+                    #AWS
+                </a>
+            
+                <a href="../../tag/generative-ai/index.html"
+                   class="inline-flex items-center px-3 py-1 bg-gray-100 hover:bg-primary hover:text-white rounded-full text-sm text-gray-700 transition">
+                    #Generative AI
+                </a>
+            
+                <a href="../../tag/rag/index.html"
+                   class="inline-flex items-center px-3 py-1 bg-gray-100 hover:bg-primary hover:text-white rounded-full text-sm text-gray-700 transition">
+                    #RAG
+                </a>
+            
+        </div>
+    
+
+    <!-- Post Footer -->
+    <footer class="mt-12 pt-8 border-t border-gray-200">
+        <div class="flex items-center justify-between">
+            <a href="../../blog/index.html" 
+               class="inline-flex items-center text-primary font-medium hover:underline">
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+                Back to all posts
+            </a>
+            
+            <div class="flex items-center space-x-4">
+                <span class="text-sm text-gray-500">Share:</span>
+                <a href="https://www.linkedin.com/shareArticle?mini=true&url=http%3A//localhost/post/amazon-bedrock-rag-evaluation-knowledge-bases/&title=Evaluating%20Amazon%20Bedrock%20RAG%20Answers%3A%20Retrieval%20and%20Answer%20Scores%20with%20Knowledge%20Base%20Evaluation%20Jobs" 
+                   target="_blank" rel="noopener"
+                   class="text-gray-400 hover:text-blue-700 transition">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Comments and likes (giscus). Set the category ID to empty to hide it. -->
+    
+    
+    <section class="mt-10" aria-label="Comments">
+        <script src="https://giscus.app/client.js"
+                data-repo="pradeepsingh87/pradeep-singh-blog"
+                data-repo-id="R_kgDORLJ8Ww"
+                data-category="Announcements"
+                data-category-id="DIC_kwDORLJ8W84DOivG"
+                data-mapping="pathname"
+                data-strict="1"
+                data-reactions-enabled="1"
+                data-emit-metadata="0"
+                data-input-position="bottom"
+                data-theme="light"
+                data-lang="en"
+                data-loading="lazy"
+                crossorigin="anonymous"
+                async></script>
+    </section>
+    
+</article>
+
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <p class="text-center text-gray-500 text-sm">
+                &copy; 2026 Pradeep Singh
+            </p>
+        </div>
+    </footer>
+    
+    
+</body>
+</html>
